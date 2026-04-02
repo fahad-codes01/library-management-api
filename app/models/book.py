@@ -1,20 +1,6 @@
-from sqlalchemy import Column, Integer, String, Date, DECIMAL, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey
 from sqlalchemy.orm import relationship
-from app.database import Base
-
-
-class Member(Base):
-    __tablename__ = "Member"
-
-    MemberID = Column(Integer, primary_key=True, autoincrement=True)
-    FullName = Column(String(100), nullable=True)
-    Address = Column(String(255), nullable=True)
-    Phone = Column(String(15), nullable=True)
-    Email = Column(String(100), nullable=True)
-    RegisterDate = Column(Date, nullable=True)
-
-    # Relationships
-    borrow_transactions = relationship("BorrowTransaction", back_populates="member")
+from app.db.base_class import Base
 
 
 class Category(Base):
@@ -33,7 +19,7 @@ class Book(Base):
     BookID = Column(Integer, primary_key=True, autoincrement=True)
     BookName = Column(String(100), nullable=True)
     Publisher = Column(String(100), nullable=True)
-    PublishYear = Column(Integer, nullable=True)  # YEAR in MySQL maps to Integer
+    PublishYear = Column(Integer, nullable=True)
     CategoryID = Column(Integer, ForeignKey("Category.CategoryID", onupdate="CASCADE", ondelete="SET NULL"), nullable=True)
 
     # Relationships
@@ -75,19 +61,3 @@ class BookCopy(Base):
     # Relationships
     book = relationship("Book", back_populates="copies")
     borrow_transactions = relationship("BorrowTransaction", back_populates="copy")
-
-
-class BorrowTransaction(Base):
-    __tablename__ = "BorrowTransaction"
-
-    TransactionID = Column(Integer, primary_key=True, autoincrement=True)
-    MemberID = Column(Integer, ForeignKey("Member.MemberID", onupdate="CASCADE", ondelete="CASCADE"), nullable=True)
-    CopyID = Column(Integer, ForeignKey("BookCopy.CopyID", onupdate="CASCADE", ondelete="CASCADE"), nullable=True)
-    BorrowDate = Column(Date, nullable=True)
-    DueDate = Column(Date, nullable=True)
-    ReturnDate = Column(Date, nullable=True)
-    Fine = Column(DECIMAL(6, 2), nullable=True)
-
-    # Relationships
-    member = relationship("Member", back_populates="borrow_transactions")
-    copy = relationship("BookCopy", back_populates="borrow_transactions")

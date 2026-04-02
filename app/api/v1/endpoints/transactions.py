@@ -1,10 +1,10 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.database import get_db
+from app.db.session import get_db
 from app import crud, schemas
 
-router = APIRouter(prefix="", tags=["transactions"])
+router = APIRouter(prefix="/transactions", tags=["transactions"])
 
 
 @router.post("/borrow", response_model=schemas.BorrowResponse, status_code=status.HTTP_201_CREATED)
@@ -32,10 +32,6 @@ def borrow_book(borrow_data: schemas.BorrowCreate, db: Session = Depends(get_db)
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Book copy is not available for borrowing"
         )
-
-    # Update book copy status to 'ถูกยืม' (borrowed)
-    book_copy.BookStatus = 'ถูกยืม'
-    db.commit()
 
     # Create borrow transaction
     transaction = crud.create_borrow_transaction(
